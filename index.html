@@ -65,7 +65,7 @@ img{display:block;max-width:100%}
 .img-nav button{background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center}
 .img-counter{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.5);color:#fff;font-size:.68rem;border-radius:6px;padding:3px 8px;font-weight:500}
 .estado-badge{position:absolute;top:12px;left:12px;border-radius:100px;padding:4px 11px;font-size:.65rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-.estado-disponivel{background:var(--clr-avail-bg);color:var(--clr-avail)}
+.estado-disponível{background:var(--clr-avail-bg);color:var(--clr-avail)}
 .estado-ocupado{background:var(--clr-occ-bg);color:var(--clr-occ)}
 .card-body{padding:22px;flex:1;display:flex;flex-direction:column;gap:12px}
 .card-title{font-size:.82rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--clr-muted)}
@@ -157,7 +157,7 @@ footer{background:var(--clr-text);color:rgba(255,255,255,.55);text-align:center;
 </head>
 <body>
 
-<!-- ══ DADOS — editar aqui (estado: "disponivel" ou "ocupado") ══ -->
+<!-- ══ DADOS — editar aqui (estado: "disponível" ou "ocupado") ══ -->
 <script>
 const quartos = [
   { id:"quarto1", nome:"Quarto 1", estado:"disponível", dataDisponibilidade:null,
@@ -217,7 +217,7 @@ const galeria = [
       <span class="kicker">Disponibilidade</span>
       <div class="filter-bar">
         <button class="filter-btn active" onclick="setFiltro('todos',this)">Todos</button>
-        <button class="filter-btn" onclick="setFiltro('disponivel',this)">Disponíveis</button>
+        <button class="filter-btn" onclick="setFiltro('disponível',this)">Disponíveis</button>
       </div>
       <div class="cards-grid" id="cardsGrid"></div>
       <div class="no-rooms" id="noRooms" style="display:none">
@@ -407,7 +407,7 @@ document.getElementById("btnEmail").href = "mailto:" + infoGeral.email;
 document.getElementById("footerYear").textContent = new Date().getFullYear();
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const disponiveis = quartos.filter(q => q.estado === "disponivel");
+const disponiveis = quartos.filter(q => q.estado === "disponível");
 
 // Etiqueta dinâmica no hero
 if (disponiveis.length) {
@@ -420,7 +420,7 @@ if (disponiveis.length) {
 
 // Ordenar: disponíveis primeiro
 const quartosOrdenados = [...quartos].sort((a, b) =>
-  a.estado === b.estado ? 0 : a.estado === "disponivel" ? -1 : 1);
+  a.estado === b.estado ? 0 : a.estado === "disponível" ? -1 : 1);
 
 // Select do formulário
 const sel = document.getElementById("fQuarto");
@@ -433,7 +433,7 @@ disponiveis.forEach(q => {
 const cardImgState = {};
 
 function buildCard(q) {
-  const disp = q.estado === "disponivel";
+  const disp = q.estado === "disponível";
   cardImgState[q.id] = { idx: 0, fotos: q.fotos };
   const specs = [];
   if (q.areaQuarto) specs.push(`${q.areaQuarto} m²`);
@@ -462,7 +462,7 @@ function buildCard(q) {
     <div class="card ${disp ? "" : "occupied"}" id="card_${q.id}">
       <div class="card-imgs">
         ${imgHtml}
-        <span class="estado-badge ${disp ? "estado-disponivel" : "estado-ocupado"}">${disp ? "Disponível" : "Ocupado"}</span>
+        <span class="estado-badge ${disp ? "estado-disponível" : "estado-ocupado"}">${disp ? "Disponível" : "Ocupado"}</span>
         ${imgNav}
       </div>
       <div class="card-body">
@@ -479,7 +479,7 @@ function renderCards(filtro) {
   const grid = document.getElementById("cardsGrid");
   const noRooms = document.getElementById("noRooms");
   grid.innerHTML = quartosOrdenados.filter(q => filtro === "todos" || q.estado === filtro).map(buildCard).join("");
-  const sem = filtro === "disponivel" && !disponiveis.length;
+  const sem = filtro === "disponível" && !disponiveis.length;
   noRooms.style.display = sem ? "block" : "none";
   grid.style.display = sem ? "none" : "grid";
 }
