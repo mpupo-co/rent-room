@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quartos para Arrendar — Benfica, Lisboa</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --clr-bg:        #f7f7f5;
+      --clr-surface:   #ffffff;
+      --clr-border:    #e2e2de;
+      --clr-text:      #1a1a18;
+      --clr-muted:     #6b6b67;
+      --clr-accent:    #2a5f4f;
+      --clr-accent-lt: #e8f2ee;
+      --clr-avail:     #1e7a4a;
+      --clr-avail-bg:  #e6f4ec;
+      --clr-occ:       #757570;
+      --clr-occ-bg:    #f0f0ee;
+      --radius:        10px;
+      --shadow:        0 1px 4px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── Layout helpers ── */
+    .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+    .section { padding: 56px 0; }
+    .section + .section { border-top: 1px solid var(--clr-border); }
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      margin-bottom: 28px;
+      color: var(--clr-text);
+    }
+    .section-title span {
+      display: inline-block;
+      border-bottom: 2px solid var(--clr-accent);
+      padding-bottom: 2px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: var(--clr-accent);
+      color: #fff;
+      padding: 56px 0 48px;
+    }
+    .hero h1 {
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    .hero p {
+      font-size: 1.05rem;
+      opacity: .88;
+      max-width: 560px;
+      margin-bottom: 20px;
+    }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: .82rem;
+      font-weight: 500;
+    }
+
+    /* ── Filter bar ── */
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+    .filter-btn {
+      border: 1.5px solid var(--clr-border);
+      background: var(--clr-surface);
+      border-radius: 20px;
+      padding: 6px 18px;
+      font-size: .88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: .15s;
+      color: var(--clr-muted);
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--clr-accent);
+      border-color: var(--clr-accent);
+      color: #fff;
+    }
+
+    /* ── Room cards ── */
+    .cards-grid { display: grid; gap: 24px; }
+    @media (min-width: 640px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 820px) { .cards-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      background: var(--clr-surface);
+      border: 1.5px solid var(--clr-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+    .card.occupied { opacity: .6; }
+
+    .card-imgs { position: relative; height: 180px; background: #e8e8e5; overflow: hidden; }
+    .card-imgs img { width: 100%; height: 100%; object-fit: cover; }
+    .card-imgs .no-photo {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem; color: var(--clr-muted);
+    }
+    .img-nav {
+      position: absolute; bottom: 8px; right: 8px;
+      display: flex; gap: 4px;
+    }
+    .img-nav button {
+      background: rgba(0,0,0,.5);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      width: 24px; height: 24px;
+      cursor: pointer;
+      font-size: .8rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .img-counter {
+      position: absolute; bottom: 8px; left: 8px;
+      background: rgba(0,0,0,.5);
+      color: #fff;
+      font-size: .72rem;
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+
+    .estado-badge {
+      position: absolute; top: 10px; left: 10px;
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .estado-disponivel { background: var(--clr-avail-bg); color: var(--clr-avail); }
+    .estado-ocupado    { background: var(--clr-occ-bg);   color: var(--clr-occ); }
+
+    .card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .card-title { font-size: 1rem; font-weight: 700; }
+    .card-renda {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--clr-accent);
+      letter-spacing: -.02em;
+    }
+    .card-renda small { font-size: .75rem; font-weight: 500; color: var(--clr-muted); }
+
+    .card-specs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .spec-tag {
+      background: var(--clr-bg);
+      border: 1px solid var(--clr-border);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: .78rem;
+      color: var(--clr-muted);
+    }
+
+    .card-notes {
+      font-size: .82rem;
+      color: var(--clr-muted);
+      line-height: 1.5;
+    }
+
+    .card-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      display: block;
+      text-align: center;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: .15s;
+    }
+    .btn-primary {
+      background: var(--clr-accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1e4d3f; }
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid var(--clr-border);
+      color: var(--clr-muted);
+    }
+    .btn-secondary:hover { border-color: var(--clr-accent); color: var(--clr-accent); }
+
+    /* ── No rooms message ── */
+    .no-rooms {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--clr-surface);
+      border: 1.5px dashed var(--clr-border);
+      border-radius: var(--radius);
+    }
+    .no-rooms p { color: var(--clr-muted); margin-bottom: 20px; }
+
+    /* ── Features grid ── */
+    .features-grid { display: grid; gap: 16px; }
+    @media (min-width: 480px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 720px) { .features-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .feature-item {
+      background: var(--clr-surface);
+      border: 1.5px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .feature-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: var(--clr-accent-lt);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-icon svg { width: 18px; height: 18px; stroke: var(--clr-accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .feature-label { font-weight: 600; font-size: .9rem; }
+    .feature-sub { font-size: .8rem; color: var(--clr-muted); margin-top: 2px; }
+
+    /* ── Despesas ── */
+    .despesas-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .despesa-tag {
+      background: var(--clr-accent-lt);
+      border: 1.5px solid #c0dcd3;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--clr-accent);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .despesa-tag svg { width: 14px; height: 14px; stroke: var(--clr-accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── Map ── */
+    .map-wrap {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1.5px solid var(--clr-border);
+      margin-bottom: 24px;
+    }
+    .map-wrap iframe { display: block; width: 100%; height: 300px; border: none; }
+
+    .distances-grid { display: grid; gap: 10px; }
+    @media (min-width: 480px) { .distances-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .dist-item {
+      background: var(--clr-surface);
+      border: 1.5px solid var(--clr-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .88rem;
+    }
+    .dist-name { color: var(--clr-text); }
+    .dist-time { font-weight: 700; color: var(--clr-accent); white-space: nowrap; margin-left: 12px; }
+
+    /* ── Gallery ── */
+    .gallery-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 560px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .gallery-item {
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      background: var(--clr-border);
+      cursor: pointer;
+      position: relative;
+    }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .2s; }
+    .gallery-item:hover img { transform: scale(1.04); }
+    .gallery-item .gallery-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,.55));
+      color: #fff;
+      font-size: .75rem;
+      padding: 18px 10px 8px;
+    }
+
+    /* ── Lightbox ── */
+    .lightbox {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.88);
+      z-index: 1000;
+      align-items: center; justify-content: center;
+      flex-direction: column;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 80vh; border-radius: 6px; }
+    .lightbox-caption { color: rgba(255,255,255,.8); font-size: .85rem; margin-top: 12px; }
+    .lightbox-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none; color: #fff;
+      font-size: 1.8rem; cursor: pointer; line-height: 1;
+    }
+    .lightbox-prev, .lightbox-next {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,.12);
+      border: none; color: #fff;
+      font-size: 1.5rem; padding: 12px 16px;
+      cursor: pointer; border-radius: 6px;
+    }
+    .lightbox-prev { left: 12px; }
+    .lightbox-next { right: 12px; }
+
+    /* ── Contact ── */
+    .contact-block {
+      background: var(--clr-surface);
+      border: 1.5px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 32px;
+    }
+    .contact-name { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+    .contact-pref { font-size: .82rem; color: var(--clr-muted); margin-bottom: 20px; }
+    .contact-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .contact-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: .15s;
+    }
+    .contact-btn svg { width: 16px; height: 16px; }
+    .btn-call  { background: #1e7a4a; color: #fff; }
+    .btn-call:hover { background: #165d38; }
+    .btn-sms   { background: #2a5f4f; color: #fff; }
+    .btn-sms:hover { background: #1e4d3f; }
+    .btn-wa    { background: #25d366; color: #fff; }
+    .btn-wa:hover { background: #1daa52; }
+    .btn-email { background: var(--clr-bg); border: 1.5px solid var(--clr-border); color: var(--clr-text); }
+    .btn-email:hover { border-color: var(--clr-accent); color: var(--clr-accent); }
+
+    /* ── Interest form ── */
+    .form-title { font-size: 1rem; font-weight: 700; margin-bottom: 20px; }
+    .form-grid { display: grid; gap: 14px; }
+    @media (min-width: 500px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: .82rem; font-weight: 600; color: var(--clr-muted); }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      border: 1.5px solid var(--clr-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: .9rem;
+      font-family: inherit;
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      transition: border-color .15s;
+      outline: none;
+      width: 100%;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--clr-accent);
+      background: #fff;
+    }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+
+    .form-submit {
+      grid-column: 1 / -1;
+      background: #25d366;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      transition: background .15s;
+    }
+    .form-submit:hover { background: #1daa52; }
+
+    /* ── Footer ── */
+    footer {
+      background: #1a1a18;
+      color: rgba(255,255,255,.55);
+      text-align: center;
+      padding: 28px 20px;
+      font-size: .8rem;
+    }
+
+    /* ── Notify modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.55);
+      z-index: 999;
+      align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 8px 40px rgba(0,0,0,.18);
+    }
+    .modal h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .modal p { font-size: .88rem; color: var(--clr-muted); margin-bottom: 20px; }
+    .modal-close-btn {
+      display: block; width: 100%;
+      margin-top: 12px;
+      background: none; border: 1.5px solid var(--clr-border);
+      border-radius: 8px; padding: 10px;
+      font-size: .88rem; cursor: pointer; color: var(--clr-muted);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     DATA — edite apenas este bloco para
+     atualizar quartos, fotos e estado
+     ══════════════════════════════════════════ -->
+<script>
+const quartos = [
+  {
+    id: "quarto1",
+    nome: "Quarto 1",
+    estado: "disponivel",           // "disponivel" | "ocupado"
+    dataDisponibilidade: null,       // ex.: "2026-02-01" ou null
+    areaQuarto: 16,                  // m² — null se desconhecido
+    areaExtra: 4,                    // m² marquise/extra — null se n/a
+    areaExtraLabel: "marquise privativa",
+    mobilado: false,
+    renda: 510,                      // € — null se n/a
+    caucao: null,                    // € — null se n/a
+    fotos: [
+      "quarto1.jpeg",
+      "quarto1_marquise.jpeg"
+    ],
+    notas: "Inclui marquise privativa de 4 m² anexa ao quarto, ideal para arrumos ou espaço extra."
+  },
+  {
+    id: "quarto2",
+    nome: "Quarto 2",
+    estado: "ocupado",
+    dataDisponibilidade: null,
+    areaQuarto: 14.5,
+    areaExtra: null,
+    areaExtraLabel: null,
+    mobilado: true,
+    renda: null,
+    caucao: null,
+    fotos: [],
+    notas: null
+  },
+  {
+    id: "quarto3",
+    nome: "Quarto 3",
+    estado: "ocupado",
+    dataDisponibilidade: null,
+    areaQuarto: 15,
+    areaExtra: null,
+    areaExtraLabel: null,
+    mobilado: true,
+    renda: null,
+    caucao: null,
+    fotos: [],
+    notas: null
+  }
+];
+
+// Dados gerais
+const infoGeral = {
+  titulo: "Quartos para arrendar em Benfica",
+  subtitulo: "Casa partilhada, 2.º andar com elevador · Benfica, Lisboa",
+  resumo: "Uma casa partilhada num bairro calmo e familiar, com todas as despesas incluídas. Próximo de transportes, comércio e dos principais acessos a Lisboa.",
+  morada: "Rua José da Purificação Chaves 5, Lisboa",
+  telefone: "915400328",
+  email: "mj16298@gmail.com",
+  whatsapp: "351915400328",
+  nomeContacto: "Maria João Correia"
+};
+
+const galeria = [
+  { src: "vista.jpeg",       legenda: "Vista exterior"    },
+  { src: "cozinha.jpeg",     legenda: "Cozinha"           },
+  { src: "casa_de_banho.jpeg", legenda: "Casa de banho"   },
+  { src: "quarto1.jpeg",     legenda: "Quarto 1"          },
+  { src: "quarto1_marquise.jpeg", legenda: "Marquise do Quarto 1" }
+];
+</script>
+<!-- ══ FIM DOS DADOS ══ -->
+
+<!-- HERO -->
+<header class="hero">
+  <div class="container">
+    <h1 id="heroTitulo"></h1>
+    <p id="heroResumo"></p>
+    <div class="hero-badges">
+      <span class="badge">Despesas incluídas</span>
+      <span class="badge">2.º andar c/ elevador</span>
+      <span class="badge">Casa de banho partilhada</span>
+      <span class="badge">Benfica, Lisboa</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- QUARTOS -->
+  <section class="section" id="quartos">
+    <div class="container">
+      <h2 class="section-title"><span>Quartos</span></h2>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="todos"       onclick="setFiltro('todos', this)">Todos</button>
+        <button class="filter-btn"        data-filter="disponivel"  onclick="setFiltro('disponivel', this)">Disponíveis</button>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
+      <div class="no-rooms" id="noRooms" style="display:none">
+        <p>Neste momento não há quartos disponíveis.<br>Deixe o seu contacto e avisamos assim que surgir uma vaga.</p>
+        <a href="#contacto" class="btn btn-primary" style="display:inline-block;padding:10px 24px;">Deixar contacto</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARACTERÍSTICAS -->
+  <section class="section" id="caracteristicas">
+    <div class="container">
+      <h2 class="section-title"><span>A casa</span></h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">Piso 2 com elevador</div>
+            <div class="feature-sub">Acesso facilitado</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">3 quartos</div>
+            <div class="feature-sub">Casa partilhada entre moradores</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">Bairro familiar e calmo</div>
+            <div class="feature-sub">Comércio de proximidade</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">Ambiente seguro</div>
+            <div class="feature-sub">Moradores responsáveis</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">Internet incluída</div>
+            <div class="feature-sub">Ligação de alta velocidade</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">Disponível de imediato</div>
+            <div class="feature-sub">Quarto 1 livre já</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin:32px 0 16px; font-size:.95rem; font-weight:700; color:var(--clr-muted); letter-spacing:.04em; text-transform:uppercase;">Despesas incluídas na renda</h3>
+      <div class="despesas-list">
+        <div class="despesa-tag">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Água
+        </div>
+        <div class="despesa-tag">
+          <svg viewBox="0 0 24 24"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Luz
+        </div>
+        <div class="despesa-tag">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 8v4l3 3"/></svg>
+          Gás
+        </div>
+        <div class="despesa-tag">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Internet
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCALIZAÇÃO -->
+  <section class="section" id="localizacao">
+    <div class="container">
+      <h2 class="section-title"><span>Localização</span></h2>
+      <div class="map-wrap">
+        <iframe
+          title="Localização — Rua José da Purificação Chaves, Benfica, Lisboa"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=-9.1960%2C38.7430%2C-9.1860%2C38.7470&layer=mapnik&marker=38.7450631%2C-9.1911547"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
+      </div>
+      <p style="font-size:.82rem;color:var(--clr-muted);margin-bottom:20px;">
+        Rua José da Purificação Chaves, Benfica, Lisboa
+        &nbsp;·&nbsp;
+        <a href="https://maps.app.goo.gl/d3CJe5Mfijh1J3Ta6" target="_blank" rel="noopener" style="color:var(--clr-accent);font-weight:600;">Ver no Google Maps</a>
+      </p>
+      <div class="distances-grid">
+        <div class="dist-item"><span class="dist-name">Paragem de autocarro</span><span class="dist-time">1 min a pé</span></div>
+        <div class="dist-item"><span class="dist-name">Bicicletas Gira</span><span class="dist-time">1 min a pé</span></div>
+        <div class="dist-item"><span class="dist-name">Estação de comboios de Benfica</span><span class="dist-time">5 min a pé</span></div>
+        <div class="dist-item"><span class="dist-name">Pastelaria Califa</span><span class="dist-time">2 min a pé</span></div>
+        <div class="dist-item"><span class="dist-name">C.C. Fonte Nova</span><span class="dist-time">2 min a pé</span></div>
+        <div class="dist-item"><span class="dist-name">C.C. Colombo / Metro Colégio Militar</span><span class="dist-time">12 min a pé</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERIA -->
+  <section class="section" id="galeria">
+    <div class="container">
+      <h2 class="section-title"><span>Fotografias</span></h2>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="section" id="contacto">
+    <div class="container">
+      <h2 class="section-title"><span>Contacto</span></h2>
+      <div class="contact-block">
+        <div class="contact-name" id="contactName"></div>
+        <div class="contact-pref">Preferência por mensagem WhatsApp ou SMS</div>
+        <div class="contact-btns">
+          <a id="btnLigar" class="contact-btn btn-call" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.37 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Ligar
+          </a>
+          <a id="btnSms" class="contact-btn btn-sms" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            SMS
+          </a>
+          <a id="btnWa" class="contact-btn btn-wa" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+            WhatsApp
+          </a>
+          <a id="btnEmail" class="contact-btn btn-email" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Email
+          </a>
+        </div>
+      </div>
+
+      <!-- FORMULÁRIO DE INTERESSE -->
+      <div class="contact-block">
+        <div class="form-title">Formulário de interesse</div>
+        <form class="form-grid" id="interestForm" onsubmit="submitForm(event)">
+          <div class="form-group">
+            <label for="fNome">Nome *</label>
+            <input id="fNome" type="text" placeholder="O seu nome" required />
+          </div>
+          <div class="form-group">
+            <label for="fTel">Telemóvel *</label>
+            <input id="fTel" type="tel" placeholder="+351 9XX XXX XXX" required />
+          </div>
+          <div class="form-group full">
+            <label for="fQuarto">Quarto pretendido</label>
+            <select id="fQuarto">
+              <option value="">— Sem preferência —</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="fMsg">Mensagem (opcional)</label>
+            <textarea id="fMsg" placeholder="Questões adicionais, disponibilidade para visita…"></textarea>
+          </div>
+          <button type="submit" class="form-submit">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+            Enviar mensagem via WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightboxBtn()">&times;</button>
+  <button class="lightbox-prev" onclick="lbNav(-1)">&#8249;</button>
+  <img id="lbImg" src="" alt="" />
+  <div class="lightbox-caption" id="lbCaption"></div>
+  <button class="lightbox-next" onclick="lbNav(1)">&#8250;</button>
+</div>
+
+<!-- MODAL AVISAR -->
+<div class="modal-overlay" id="notifyModal" onclick="closeNotifyModal(event)">
+  <div class="modal">
+    <h3 id="notifyTitle">Avisar quando ficar livre</h3>
+    <p id="notifyText"></p>
+    <a id="notifyWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="display:block;text-align:center;padding:11px;">
+      Enviar pedido via WhatsApp
+    </a>
+    <button class="modal-close-btn" onclick="closeNotifyModalBtn()">Fechar</button>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; <span id="footerYear"></span> &middot; Quartos em Benfica &middot; Lisboa</p>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════
+   RENDER
+   ══════════════════════════════════════════ */
+
+// Hero
+document.getElementById("heroTitulo").textContent = infoGeral.titulo;
+document.getElementById("heroResumo").textContent  = infoGeral.resumo;
+
+// Contact
+document.getElementById("contactName").textContent = infoGeral.nomeContacto;
+document.getElementById("btnLigar").href  = "tel:+351" + infoGeral.telefone;
+document.getElementById("btnSms").href    = "sms:+351" + infoGeral.telefone;
+document.getElementById("btnWa").href     = "https://wa.me/" + infoGeral.whatsapp;
+document.getElementById("btnEmail").href  = "mailto:" + infoGeral.email;
+
+// Footer year
+document.getElementById("footerYear").textContent = new Date().getFullYear();
+
+// ── Quartos — sorting: disponível primeiro ──
+const quartosOrdenados = [...quartos].sort((a, b) => {
+  if (a.estado === b.estado) return 0;
+  return a.estado === "disponivel" ? -1 : 1;
+});
+
+// Populate select
+const sel = document.getElementById("fQuarto");
+quartos.filter(q => q.estado === "disponivel").forEach(q => {
+  const opt = document.createElement("option");
+  opt.value = q.id;
+  opt.textContent = q.nome;
+  sel.appendChild(opt);
+});
+
+// Card image tracking
+const cardImgState = {};
+
+function buildCard(q) {
+  const disp = q.estado === "disponivel";
+  cardImgState[q.id] = { idx: 0, fotos: q.fotos };
+
+  const specsArr = [];
+  if (q.areaQuarto)  specsArr.push(`${q.areaQuarto} m² quarto`);
+  if (q.areaExtra)   specsArr.push(`+ ${q.areaExtra} m² ${q.areaExtraLabel || "extra"}`);
+  if (q.mobilado !== null) specsArr.push(q.mobilado ? "Mobilado" : "Sem mobília");
+  if (q.caucao)      specsArr.push(`Caução ${q.caucao}€`);
+  if (q.dataDisponibilidade) specsArr.push(`Disponível a partir de ${formatDate(q.dataDisponibilidade)}`);
+
+  const specsHtml = specsArr.map(s => `<span class="spec-tag">${s}</span>`).join("");
+
+  const imgHtml = q.fotos.length
+    ? `<img id="cardImg_${q.id}" src="${q.fotos[0]}" alt="Foto de ${q.nome}" />`
+    : `<div class="no-photo">Fotografias em breve</div>`;
+
+  const imgNavHtml = q.fotos.length > 1
+    ? `<div class="img-counter" id="imgCtr_${q.id}">1 / ${q.fotos.length}</div>
+       <div class="img-nav">
+         <button onclick="cardImgNav('${q.id}',-1)" aria-label="Anterior">&#8249;</button>
+         <button onclick="cardImgNav('${q.id}',1)"  aria-label="Seguinte">&#8250;</button>
+       </div>` : "";
+
+  const rendaHtml = q.renda
+    ? `<div class="card-renda">${q.renda}€ <small>/ mês</small></div>`
+    : "";
+
+  const notasHtml = q.notas
+    ? `<p class="card-notes">${q.notas}</p>`
+    : "";
+
+  const actionsHtml = disp
+    ? `<button class="btn btn-primary" onclick="preSelectQuarto('${q.id}')">Tenho interesse</button>`
+    : `<button class="btn btn-secondary" onclick="openNotifyModal('${q.id}')">Avisar-me se ficar livre</button>`;
+
+  return `
+    <div class="card ${disp ? "" : "occupied"}" id="card_${q.id}" data-estado="${q.estado}">
+      <div class="card-imgs">
+        ${imgHtml}
+        <span class="estado-badge ${disp ? "estado-disponivel" : "estado-ocupado"}">
+          ${disp ? "Disponível" : "Ocupado"}
+        </span>
+        ${imgNavHtml}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${q.nome}</div>
+        ${rendaHtml}
+        <div class="card-specs">${specsHtml}</div>
+        ${notasHtml}
+        <div class="card-actions">${actionsHtml}</div>
+      </div>
+    </div>`;
+}
+
+function renderCards(filtro) {
+  const grid = document.getElementById("cardsGrid");
+  const noRooms = document.getElementById("noRooms");
+  const temDisponivel = quartos.some(q => q.estado === "disponivel");
+
+  grid.innerHTML = quartosOrdenados
+    .filter(q => filtro === "todos" || q.estado === filtro)
+    .map(buildCard)
+    .join("");
+
+  const semResultados = filtro === "disponivel" && !temDisponivel;
+  noRooms.style.display = semResultados ? "block" : "none";
+  grid.style.display    = semResultados ? "none"  : "grid";
+}
+
+renderCards("todos");
+
+function setFiltro(filtro, btn) {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderCards(filtro);
+}
+
+function formatDate(str) {
+  if (!str) return "";
+  const [y, m, d] = str.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+// ── Card image navigation ──
+function cardImgNav(id, dir) {
+  const st = cardImgState[id];
+  if (!st || st.fotos.length <= 1) return;
+  st.idx = (st.idx + dir + st.fotos.length) % st.fotos.length;
+  document.getElementById("cardImg_" + id).src = st.fotos[st.idx];
+  const ctr = document.getElementById("imgCtr_" + id);
+  if (ctr) ctr.textContent = `${st.idx + 1} / ${st.fotos.length}`;
+}
+
+// ── Gallery ──
+const galleryGrid = document.getElementById("galleryGrid");
+galeria.forEach((item, i) => {
+  galleryGrid.innerHTML += `
+    <div class="gallery-item" onclick="openLightbox(${i})">
+      <img src="${item.src}" alt="${item.legenda}" loading="lazy" />
+      <div class="gallery-label">${item.legenda}</div>
+    </div>`;
+});
+
+// ── Lightbox ──
+let lbCurrent = 0;
+function openLightbox(idx) {
+  lbCurrent = idx;
+  updateLightbox();
+  document.getElementById("lightbox").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function updateLightbox() {
+  document.getElementById("lbImg").src       = galeria[lbCurrent].src;
+  document.getElementById("lbImg").alt       = galeria[lbCurrent].legenda;
+  document.getElementById("lbCaption").textContent = galeria[lbCurrent].legenda;
+}
+function lbNav(dir) {
+  lbCurrent = (lbCurrent + dir + galeria.length) % galeria.length;
+  updateLightbox();
+}
+function closeLightbox(e) {
+  if (e.target === document.getElementById("lightbox")) closeLightboxBtn();
+}
+function closeLightboxBtn() {
+  document.getElementById("lightbox").classList.remove("open");
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("lightbox").classList.contains("open")) return;
+  if (e.key === "Escape") closeLightboxBtn();
+  if (e.key === "ArrowLeft")  lbNav(-1);
+  if (e.key === "ArrowRight") lbNav(1);
+});
+
+// ── Interest form ──
+function preSelectQuarto(id) {
+  const sel = document.getElementById("fQuarto");
+  if (sel) sel.value = id;
+  document.getElementById("contacto").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function submitForm(e) {
+  e.preventDefault();
+  const nome   = document.getElementById("fNome").value.trim();
+  const tel    = document.getElementById("fTel").value.trim();
+  const quartoId = document.getElementById("fQuarto").value;
+  const msg    = document.getElementById("fMsg").value.trim();
+
+  const quartoNome = quartoId
+    ? (quartos.find(q => q.id === quartoId)?.nome || quartoId)
+    : "sem preferência de quarto";
+
+  let texto = `Olá! O meu nome é ${nome} (${tel}) e tenho interesse em arrendar um quarto (${quartoNome}).`;
+  if (msg) texto += ` ${msg}`;
+
+  const url = `https://wa.me/${infoGeral.whatsapp}?text=${encodeURIComponent(texto)}`;
+  window.open(url, "_blank", "noopener");
+}
+
+// ── Notify modal ──
+function openNotifyModal(id) {
+  const q = quartos.find(q => q.id === id);
+  if (!q) return;
+  document.getElementById("notifyTitle").textContent = `Avisar — ${q.nome}`;
+  document.getElementById("notifyText").textContent  =
+    `Clique abaixo para enviar uma mensagem via WhatsApp a pedir para ser avisado(a) quando o ${q.nome} ficar disponível.`;
+  const texto = `Olá! Gostaria de ser avisado(a) quando o ${q.nome} ficar disponível para arrendar.`;
+  document.getElementById("notifyWaBtn").href =
+    `https://wa.me/${infoGeral.whatsapp}?text=${encodeURIComponent(texto)}`;
+  document.getElementById("notifyModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeNotifyModal(e) {
+  if (e.target === document.getElementById("notifyModal")) closeNotifyModalBtn();
+}
+function closeNotifyModalBtn() {
+  document.getElementById("notifyModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+</script>
+</body>
+</html>

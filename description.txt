@@ -1,0 +1,63 @@
+
+Arrendamento de Quartos em Benfica, Lisboa
+Resumo
+
+Casa partilhada com 3 quartos, num bairro calmo e familiar de Benfica, com comércio de proximidade. Próximo de transportes públicos: paragens de autocarro (1 min a pé), estação de bicicletas partilhadas Gira (1 min a pé), estação de comboios de Benfica (5 min a pé), estação de metro CMilitar (12 min a pé)
+
+Informação geral da casa (comum a todos os quartos)
+Localização
+Morada: Rua José da Purificação Chaves, Benfica, Lisboa
+Bairro: calmo e familiar, com comércio de proximidade
+Mapa: mapa interativo (OpenStreetMap ou Google Maps) centrado na rua
+Pontos de referência
+CCColombo/ Metro Colégio Militar: 12 minutos
+Pastelaria Califa: 2 minutos
+Centro Comercial Fonte Nova: 2 minutos
+Apartamento
+Piso: 2.º andar, com elevador
+Número de quartos: 3
+Casa de banho: partilhada
+Ambiente: casa partilhada entre os moradores
+Despesas incluídas na renda (todos os quartos)
+Água
+Luz
+Gás
+Internet
+Contacto
+Telemóvel / WhatsApp: 915 400 328
+Preferência: mensagem
+Nome do contacto: Maria João Correia
+Quartos
+
+Cada quarto deve ser tratado como um item independente, com um estado de disponibilidade que se possa alterar facilmente.
+
+Estrutura de cada quarto
+Identificador: (ex.: Quarto 1)
+Estado: disponível | ocupado
+Área do quarto (m²)
+Marquise / extras (m²)
+Mobiliado: sim / não
+Renda mensal (€)
+Caução (€)
+Fotografias
+Notas adicionais
+Quarto 1: DISPONÍVEL
+Estado: disponível
+Área do quarto: 16 m²
+Marquise: 4 m² (anexa ao quarto)
+Área total: 20 m²
+Mobiliado: não
+Renda: 510€
+Fotografias: (a adicionar)
+Quarto 2: OCUPADO
+Estado: ocupado
+Área: 14,5 m²
+Mobiliado: sim
+Renda: -
+Fotografias: (a adicionar)
+Quarto 3: OCUPADO
+Estado: ocupado
+Área: 15 m²
+Mobiliado: sim
+Renda: -
+Fotografias: (a adicionar)
