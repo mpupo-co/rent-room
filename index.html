@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Quartos para arrendar em Benfica — Lisboa</title>
+<title>Quartos em Benfica, Lisboa, para estudantes e jovens profissionais</title>
 <meta name="description" content="Quartos para arrendar numa casa partilhada em Benfica, Lisboa. 2.º andar com 2 elevadores, despesas incluídas, perto do metro Colégio Militar." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Quartos para arrendar em Benfica — Lisboa" />
+<meta property="og:title" content="Quartos em Benfica, Lisboa, para estudantes e jovens profissionais" />
 <meta property="og:description" content="Casa partilhada num bairro calmo e familiar. Água, luz, gás e internet incluídos." />
 <!-- Para a foto aparecer ao partilhar o link, troque por o endereço completo da imagem (https://...) -->
 <meta property="og:image" content="hall.png" />
@@ -46,9 +46,6 @@ img{display:block;max-width:100%}
 .hero-cite{font-size:.65rem;opacity:.55;max-width:480px;margin-bottom:48px;line-height:1.7;text-align:right;letter-spacing:.03em}
 .hero-tags{display:flex;flex-wrap:wrap;gap:8px}
 .hero-tag{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:100px;padding:6px 15px;font-size:.72rem;font-weight:500;letter-spacing:.04em}
-.filter-bar{display:flex;gap:6px;margin-bottom:40px;flex-wrap:wrap}
-.filter-btn{border:1px solid var(--clr-border);background:var(--clr-surface);border-radius:100px;padding:7px 20px;font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:.15s;color:var(--clr-muted);font-family:inherit}
-.filter-btn.active,.filter-btn:hover{background:var(--clr-accent);border-color:var(--clr-accent);color:#fff}
 .cards-grid{display:grid;gap:20px}
 @media(min-width:580px){.cards-grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:820px){.cards-grid{grid-template-columns:repeat(3,1fr)}}
@@ -164,7 +161,7 @@ const quartos = [
     areaQuarto:16, areaExtra:4, areaExtraLabel:"varanda privativa", mobilado:false,
     renda:550, caucao:null,
     fotos:["quarto1.jpeg","quarto1_marquise.jpeg"],
-    notas:"Incluídas despesas de água, eletricidade, gás e internet." },
+    notas:null },
   { id:"quarto2", nome:"Quarto 2", estado:"ocupado", dataDisponibilidade:null,
     areaQuarto:14.5, areaExtra:null, areaExtraLabel:null, mobilado:true,
     renda:null, caucao:null, fotos:["quarto2.png"], notas:null },
@@ -202,14 +199,14 @@ const galeria = [
 <header class="hero">
   <div class="container">
     <span class="hero-eyebrow">Arrendamento de quartos · Benfica, Lisboa</span>
-    <h1>No coração<br><strong>do bairro.</strong></h1>
-    <p class="hero-lead">Uma casa partilhada onde o bairro faz parte da vida quotidiana.</p>
+    <h1>Viver<br><strong>no bairro.</strong></h1>
+    <p class="hero-lead">Uma casa partilhada para estudantes e jovens profissionais, onde o bairro faz parte da vida quotidiana. Despesas incluídas e cozinha totalmente equipada.</p>
     <p class="hero-quote"><em>“Benfica bate recordes no número de cafés por metro quadrado, tem muitas mercearias, esplanadas sempre cheias e algumas das melhores pastelarias da cidade. Tem também boa vizinhança e senhores do talho que nos tratam pelo nome.”</em></p>
     <p class="hero-cite">– in Time Out Lisboa<br>Abril de 2019, Revista nº 601</p>
     <div class="hero-tags" id="heroTags">
-      <span class="hero-tag">2.º andar · 2 elevadores</span>
       <span class="hero-tag">Despesas incluídas</span>
-      <span class="hero-tag">Transportes perto</span>
+      <span class="hero-tag">Cozinha totalmente equipada</span>
+      <span class="hero-tag">comboio a 5 min · Metro a 12 min</span>
     </div>
   </div>
 </header>
@@ -219,10 +216,6 @@ const galeria = [
   <section class="section" id="quartos">
     <div class="container">
       <span class="kicker">Disponibilidade</span>
-      <div class="filter-bar">
-        <button class="filter-btn active" onclick="setFiltro('todos',this)">Todos</button>
-        <button class="filter-btn" onclick="setFiltro('disponível',this)">Disponíveis</button>
-      </div>
       <div class="cards-grid" id="cardsGrid"></div>
       <div class="no-rooms" id="noRooms" style="display:none">
         <p>Não há quartos disponíveis neste momento.<br>Deixe o seu contacto e será avisado assim que surja uma vaga.</p>
@@ -237,7 +230,7 @@ const galeria = [
       <h2 class="section-title">A casa</h2>
       <div class="house-intro">
         <div class="house-intro-text">
-          <p>Um apartamento de três quartos num prédio residencial tranquilo, num segundo andar com elevador. Espaços comuns cuidados, vizinhança simpática e ambiente familiar.</p>
+          <p>Apartamento de três quartos num 2.º andar, num prédio tranquilo com 2 elevadores. A cozinha está totalmente equipada.</p>
           <p>As despesas de água, luz, gás e internet estão integralmente incluídas no valor mensal.</p>
         </div>
         <div class="features-list">
@@ -247,11 +240,11 @@ const galeria = [
           </div>
           <div class="feature-row">
             <div class="feature-icon-sm"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-            <div><div class="feature-row-label">3 quartos</div><div class="feature-row-sub">áreas generosas</div></div>
+            <div><div class="feature-row-label">Contrato de 12 meses</div><div class="feature-row-sub">Caução</div></div>
           </div>
           <div class="feature-row">
             <div class="feature-icon-sm"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
-            <div><div class="feature-row-label">Wi-fi em todas as divisões</div><div class="feature-row-sub">alta velocidade</div></div>
+            <div><div class="feature-row-label">Wi-fi em todas as divisões</div><div class="feature-row-sub">velocidade de 1000 Mbps</div></div>
           </div>
           <div class="feature-row">
             <div class="feature-icon-sm"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
@@ -279,7 +272,7 @@ const galeria = [
       <div class="location-grid">
         <div>
           <div class="map-wrap">
-            <iframe title="Localização — Rua José da Purificação Chaves 5, Benfica, Lisboa"
+            <iframe title="Localização — Rua José da Purificação Chaves, Benfica, Lisboa"
               src="https://www.openstreetmap.org/export/embed.html?bbox=-9.1960%2C38.7430%2C-9.1860%2C38.7470&layer=mapnik&marker=38.7450631%2C-9.1911547"
               allowfullscreen loading="lazy"></iframe>
           </div>
